@@ -146,6 +146,7 @@ extras/
   hooks/        post-update (eva-shell-sync), theme-set (tmux), font-set (kitty faces)
   seele-splash/ optional boot logo (mkinitcpio hook over omarchy-splash)
   generators/   the Python scripts that made the wallpapers, intro, lock texture and face
+                (make_nerv_v2.py needs the MSI x EVA Unit-01 wallpaper, which is not included)
 ```
 
 ## Credits and notice
