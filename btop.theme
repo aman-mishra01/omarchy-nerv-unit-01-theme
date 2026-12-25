@@ -1,0 +1,94 @@
+# NERV Unit-01 btop: violet idle -> EVA green -> orange/red alert.
+# Main background, empty for terminal default, need to be empty if you want transparent background
+theme[main_bg]="#09060F"
+
+# Main text color
+theme[main_fg]="#E6DEF2"
+
+# Title color for boxes
+theme[title]="#FB8C2A"
+
+# Highlight color for keyboard shortcuts
+theme[hi_fg]="#9EF01A"
+
+# Background color of selected item in processes box
+theme[selected_bg]="#3A1F63"
+
+# Foreground color of selected item in processes box
+theme[selected_fg]="#FFFFFF"
+
+# Color of inactive/disabled text
+theme[inactive_fg]="#6C6185"
+
+# Color of text appearing on top of graphs, i.e uptime and current network graph scaling
+theme[graph_text]="#EFE9F8"
+
+# Background color of the percentage meters
+theme[meter_bg]="#2D1A47"
+
+# Misc colors for processes box including mini cpu graphs, details memory graph and details status text
+theme[proc_misc]="#EFE9F8"
+
+# CPU, Memory, Network, Proc box outline colors
+theme[cpu_box]="#8F6BF2"
+theme[mem_box]="#9EF01A"
+theme[net_box]="#FB8C2A"
+theme[proc_box]="#6A35B8"
+
+# Box divider line and small boxes line color
+theme[div_line]="#3A2354"
+
+# Temperature graph color (Green -> Yellow -> Red)
+theme[temp_start]="#9EF01A"
+theme[temp_mid]="#FB8C2A"
+theme[temp_end]="#F0384F"
+
+# CPU graph colors (Teal -> Blue -> Magenta)
+theme[cpu_start]="#6A35B8"
+theme[cpu_mid]="#9EF01A"
+theme[cpu_end]="#FB8C2A"
+
+# Mem/Disk free meter
+theme[free_start]="#3A2354"
+theme[free_mid]="#6A35B8"
+theme[free_end]="#B194FA"
+
+# Mem/Disk cached meter
+theme[cached_start]="#1F4A10"
+theme[cached_mid]="#5C9E14"
+theme[cached_end]="#9EF01A"
+
+# Mem/Disk available meter
+theme[available_start]="#5B2E91"
+theme[available_mid]="#8F6BF2"
+theme[available_end]="#B194FA"
+
+# Mem/Disk used meter (Green -> Teal -> Blue)
+theme[used_start]="#9EF01A"
+theme[used_mid]="#FB8C2A"
+theme[used_end]="#F0384F"
+
+# Download graph colors
+theme[download_start]="#3A2354"
+theme[download_mid]="#8F6BF2"
+theme[download_end]="#9EF01A"
+
+# Upload graph colors (Green -> Teal -> Blue)
+theme[upload_start]="#4A1A10"
+theme[upload_mid]="#FB8C2A"
+theme[upload_end]="#F0384F"
+
+# Process box color gradient for threads, mem and cpu usage
+theme[process_start]="#9EF01A"
+theme[process_mid]="#FB8C2A"
+theme[process_end]="#F0384F"
+
+# Graph gradient colors (spectrum shades from background to foreground)
+theme[gradient_color_0]="#09060F"
+theme[gradient_color_1]="#1C1428"
+theme[gradient_color_2]="#2D1A47"
+theme[gradient_color_3]="#6C6185"
+theme[gradient_color_4]="#8E84A6"
+theme[gradient_color_5]="#E6DEF2"
+theme[gradient_color_6]="#EFE9F8"
+theme[gradient_color_7]="#FFFFFF"

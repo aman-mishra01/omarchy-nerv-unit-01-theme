@@ -1,0 +1,17 @@
+{
+  "bar.umbilical": "UMBILICAL",
+  "bar.internal": "INTERNAL %1",
+  "tooltip.umbilical": "Umbilical cable connected · %1%",
+  "tooltip.internal": "Internal battery · %1% · %2 to activity limit",
+  "popup.title": "Activity limit",
+  "popup.source": "Power source",
+  "popup.umbilical": "Umbilical cable",
+  "popup.internal": "Internal battery",
+  "popup.charge": "Charge",
+  "popup.remaining": "To activity limit",
+  "popup.toFull": "Full in",
+  "popup.full": "Fully charged",
+  "popup.estimating": "Estimating…",
+  "bar.tag.internal": "INTERNAL",
+  "bar.tag.umbilical": "UMBILICAL"
+}

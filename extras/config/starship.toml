@@ -1,0 +1,46 @@
+# NERV // Unit-01 prompt (from the nerv-unit-01 Omarchy theme).
+add_newline = true
+command_timeout = 200
+format = "[󰋘](bold #9EF01A) $directory$git_branch$git_status$cmd_duration$status$character"
+
+[character]
+success_symbol = "[](bold #9EF01A)"
+error_symbol = "[](bold #F0384F)"
+
+[directory]
+style = "bold #B194FA"
+truncation_length = 2
+truncation_symbol = "…/"
+repo_root_style = "bold #9EF01A"
+repo_root_format = "[$repo_root]($repo_root_style)[$path]($style)[$read_only]($read_only_style) "
+
+[git_branch]
+format = "[$branch]($style) "
+style = "italic #FB8C2A"
+
+[git_status]
+format     = '[$all_status]($style)'
+style      = "#FCC25D"
+ahead      = "⇡${count} "
+diverged   = "⇕⇡${ahead_count}⇣${behind_count} "
+behind     = "⇣${count} "
+conflicted = " "
+up_to_date = " "
+untracked  = "? "
+modified   = " "
+stashed    = ""
+staged     = ""
+renamed    = ""
+deleted    = ""
+
+# Slow commands: show runtime in muted violet.
+[cmd_duration]
+min_time = 2000
+format = "[⏱ $duration]($style) "
+style = "#6C6185"
+
+# Failed commands: NERV alert with the exit code.
+[status]
+disabled = false
+format = "[PATTERN BLUE $status]($style) "
+style = "bold #F0384F"

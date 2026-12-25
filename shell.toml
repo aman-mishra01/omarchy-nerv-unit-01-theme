@@ -1,0 +1,168 @@
+# NERV Unit-01 shell surfaces: void violet, EVA green activation, Unit-01 orange alerts.
+[bar]
+background = "#09060F"
+background-alpha = 0.92
+text = "#C9B8F8"
+active = "#9EF01A"
+scale-with-font = true
+size-horizontal = 26
+size-vertical = 28
+
+[hyprland]
+active-border = "rgba(5B2E91EE) rgba(9EF01AEE) rgba(FB8C2ACC) 45deg"
+active-border-foreground = "#E6DEF2"
+
+[controls]
+normal-color = "#6A35B8"
+normal-fill-alpha = 0.07
+normal-border-width = 1
+normal-border-alpha = 0.38
+hover-cursor-color = "#B194FA"
+hover-cursor-fill-alpha = 0.12
+hover-cursor-border-width = 1
+hover-cursor-border-alpha = 0.65
+focus-color = "#9EF01A"
+focus-fill-alpha = 0.14
+focus-border-width = 1
+focus-border-alpha = 0.92
+selected-color = "#9EF01A"
+selected-fill-alpha = 0.20
+selected-border-width = 1
+selected-border-alpha = 0.65
+pressed-color = "#F0384F"
+pressed-fill-alpha = 0.22
+selection-color = "#9EF01A"
+selection-fill-alpha = 0.40
+
+[spacing]
+scale = 1.0
+scale-with-font = true
+xs = 2
+md = 4
+control-padding-y = 5
+panel-padding = 10
+
+[font]
+base-size = 12
+heading = 16
+icon-large = 18
+
+[popups]
+background = "#110B1B"
+background-alpha = 0.97
+text = "#E6DEF2"
+border = "hyprland.active-border"
+border-alpha = 1.0
+border-width = 2
+
+[tooltip]
+background = "#110B1B"
+background-alpha = 0.98
+text = "#E6DEF2"
+border = "#6A35B8"
+border-alpha = 0.82
+border-width = 1
+
+[notifications]
+background = "#110B1B"
+background-alpha = 0.98
+text = "#E6DEF2"
+border = "hyprland.active-border"
+border-alpha = 1.0
+border-width = 2
+countdown = "#FB8C2A"
+
+[launcher]
+background = "#09060F"
+background-alpha = 0.97
+text = "#E6DEF2"
+border = "hyprland.active-border"
+border-alpha = 1.0
+border-width = 2
+scrim = "#09060F"
+scrim-alpha = 0.36
+selected-background = "#6A35B8"
+selected-background-alpha = 0.28
+selected-text = "#FFFFFF"
+selected-border = "#9EF01A"
+selected-border-alpha = 0.55
+selected-border-width = 1
+
+[menu]
+background = "#09060F"
+background-alpha = 0.97
+text = "#E6DEF2"
+border = "hyprland.active-border"
+border-alpha = 1.0
+border-width = 2
+scrim = "#09060F"
+scrim-alpha = 0.36
+selected-background = "#6A35B8"
+selected-background-alpha = 0.28
+selected-text = "#FFFFFF"
+selected-border = "#9EF01A"
+selected-border-alpha = 0.55
+selected-border-width = 1
+
+[polkit]
+background = "#110B1B"
+background-alpha = 0.98
+text = "#E6DEF2"
+text-error = "#FF6B7D"
+border = "hyprland.active-border"
+border-error = "#F0384F"
+border-alpha = 1.0
+border-width = 2
+scrim = "#09060F"
+scrim-alpha = 0.60
+accent = "#9EF01A"
+
+[lock]
+# SEELE unlock: void violet field, red council border.
+background = "#06030A"
+background-alpha = 0.92
+text = "#F2E6E8"
+placeholder = "#F2E6E8B3"
+text-error = "#FF6B7D"
+border = "#C21A3A"
+border-active = "#C21A3A"
+border-error = "#FF2E4C"
+border-alpha = 1.0
+border-width = 2
+selection = "#FF2E4C"
+selection-alpha = 0.45
+
+[image-picker]
+text = "#E6DEF2"
+selected-border = "#9EF01A"
+selected-border-alpha = 1.0
+unselected-border = "#6A35B8"
+unselected-border-alpha = 0.60
+
+[nerv]
+# Read only by the eva.* bar widgets (eva.workspaces, eva.clock, eva.activity-limit).
+# Themes without this section give those widgets the stock look.
+workspace-active = "#9EF01A"
+workspace-occupied = "#C9B8F8"
+workspace-empty = "#8E84A6"
+clock-date = "#C9B8F8"
+clock-time = "#FB8C2A"
+tag-internal = "#FB8C2A"
+tag-umbilical = "#8F6BF2"
+# Bar icons, read by eva.icon-colors (icon-<widget id without "omarchy.">).
+# Evangelion only: Unit-01 orange -> armour violet -> EVA green, repeating left to
+# right. Agents and network flash the bar's active colour (EVA green) as an
+# alert, so they stay violet.
+icon-menu = "#FB8C2A"
+icon-weather = "#9EF01A"
+icon-elsewhen = "#B194FA"
+icon-hotspot = "#FB8C2A"
+icon-agents = "#B194FA"
+icon-monitor = "#9EF01A"
+icon-bluetooth = "#FB8C2A"
+icon-network = "#B194FA"
+icon-audio = "#9EF01A"
+icon-mv7plus = "#B194FA"
+icon-system-update = "#9EF01A"
+# Battery tag value under 30% (stock would use the theme's yellow).
+tone-low = "#FB8C2A"

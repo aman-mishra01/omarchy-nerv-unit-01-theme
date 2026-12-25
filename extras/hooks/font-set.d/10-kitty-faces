@@ -1,0 +1,31 @@
+#!/bin/bash
+# Name all four kitty faces of the chosen font explicitly.
+# With only `font_family <name>`, kitty 0.51 matched iA Writer Mono S's Italic
+# face for normal text and Bold Italic for bold (fixed Dec 25 2026). Omarchy's
+# font switch rewrites just the font_family line, so this hook (run by
+# `omarchy font set`, argument = the new font name) rewrites all four.
+set -u
+font=${1:-}
+conf=$HOME/.config/kitty/kitty.conf
+[[ -n $font && -f $conf ]] || exit 0
+/usr/bin/python3 -I - "$conf" "$font" <<'PY'
+import re, sys
+path, font = sys.argv[1], sys.argv[2].replace('"', '')
+faces = [("font_family", "Regular"), ("bold_font", "Bold"), ("italic_font", "Italic"), ("bold_italic_font", "Bold Italic")]
+block = "\n".join(f'{key:<17}family="{font}" style="{style}"' for key, style in faces)
+lines = open(path).read().split("\n")
+keys = {k for k, _ in faces}
+out, placed = [], False
+for line in lines:
+    word = line.split()[0] if line.split() else ""
+    if word in keys:
+        if not placed:
+            out.append(block)
+            placed = True
+        continue
+    out.append(line)
+if not placed:
+    out += ["", block]
+open(path, "w").write("\n".join(out))
+PY
+pkill -USR1 -x kitty 2>/dev/null || true

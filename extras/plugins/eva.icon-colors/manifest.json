@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "eva.icon-colors",
+  "name": "NERV Icon Colours",
+  "version": "1.0.0",
+  "author": "eva",
+  "description": "Gives each built-in bar icon its own colour from [nerv] icon-<id> keys in the theme's shell.toml",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "NERV Icon Colours",
+    "description": "Colours the other bar icons from the theme; draws nothing itself",
+    "category": "Appearance",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

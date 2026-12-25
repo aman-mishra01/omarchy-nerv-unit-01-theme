@@ -1,0 +1,30 @@
+#!/bin/bash
+# mkinitcpio install hook: put the SEELE council ring in the Omarchy boot
+# splash (omarchy-splash) in place of the Omarchy wordmark. Only the logo is
+# replaced; the unlock field and all the unlock logic stay Omarchy's.
+# Source files: /usr/local/share/eva-seele-splash (installed by extras/seele-splash/install.sh)
+
+build() {
+  local src=/usr/local/share/eva-seele-splash
+  local ui=/usr/lib/omarchy-splash/ui
+  local logo stock
+
+  # Only on top of omarchy-splash, which must already be in the image.
+  [[ -f $BUILDROOT$ui/Logo.qml && -f $BUILDROOT$ui/Splash.qml ]] || return 0
+  [[ -f $src/Logo.qml && -f $src/seele.png && -f $src/stock.sha256 ]] || return 0
+
+  # Only for the splash this Logo.qml was written and tested against. If an
+  # Omarchy update changes it, keep the stock logo rather than risk the prompt.
+  stock=$(sha256sum "$BUILDROOT$ui/Logo.qml" "$BUILDROOT$ui/Splash.qml" | cut -d' ' -f1)
+  if [[ $stock != "$(<"$src/stock.sha256")" ]]; then
+    warning "eva-seele-splash: Omarchy changed its boot splash; keeping the stock logo"
+    return 0
+  fi
+
+  add_file "$src/seele.png" "$ui/seele.png" 644
+  add_file "$src/Logo.qml" "$ui/Logo.qml" 644
+}
+
+help() {
+  echo "Replaces the omarchy-splash logo with the SEELE council ring."
+}

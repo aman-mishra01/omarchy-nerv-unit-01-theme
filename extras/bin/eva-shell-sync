@@ -1,0 +1,205 @@
+#!/bin/bash
+# eva-shell-sync — keep the NERV lock screen and screensaver current.
+#
+# eva.lock and eva.idle are clones of Omarchy's lock and idle services. A clone
+# stops receiving Omarchy's fixes, and on Dec 25 2026 the 4.6.3 update left both
+# clones weeks behind (double-counted unlock attempts, lid-open wake, video
+# inhibit...). This rebuilds each clone from the *installed* stock code and
+# re-applies only the NERV changes:
+#   eva.lock : + SeeleHud.qml, + one line in LockView.qml that draws it
+#   eva.idle : launches ~/.local/bin/nerv-launch-screensaver (kitty + ttfx art)
+#              and lets the idle service close that screensaver too
+#   eva.workspaces / eva.clock (bar widgets, only while those copies exist):
+#              colours from [nerv] in the theme's shell.toml, via
+#              nerv-v4-tools/bar-patches.py. If a patch no longer fits the new
+#              stock code, that widget is installed unpatched (stock look) and
+#              the script exits 3 so the update hook tells you.
+# The result is checked (manifest validation, offscreen render of the lock)
+# before it replaces the live plugin; the old plugin is kept in
+# ~/.local/share/nerv-unit-01/backups/auto/. Run by the post-update hook.
+#
+# usage: eva-shell-sync [--check] [--force] [--quiet]
+set -uo pipefail
+
+OMARCHY_PATH=${OMARCHY_PATH:-/usr/share/omarchy}
+P=$HOME/.config/omarchy/plugins
+T=${NERV_TOOLS:-$HOME/.local/share/nerv-unit-01/tools}
+STATE=$HOME/.local/state/eva-nerv
+STOCK_LOCK=$OMARCHY_PATH/shell/plugins/lock
+STOCK_IDLE=$OMARCHY_PATH/shell/plugins/services/idle
+STOCK_WS=$OMARCHY_PATH/shell/plugins/bar/widgets
+STOCK_CLOCK=$OMARCHY_PATH/shell/plugins/panels/clock
+check=false force=false quiet=false
+for a in "$@"; do
+  case $a in
+    --check) check=true ;; --force) force=true ;; --quiet) quiet=true ;;
+    *) echo "usage: eva-shell-sync [--check] [--force] [--quiet]" >&2; exit 2 ;;
+  esac
+done
+say() { $quiet || echo "$@"; }
+fail() { echo "eva-shell-sync: $*" >&2; exit 1; }
+
+sig() { (cd "$1" && find . -type f -print0 | sort -z | xargs -0 sha256sum) | sha256sum | cut -c1-16; }
+mkdir -p "$STATE"
+lock_sig=$(sig "$STOCK_LOCK"); idle_sig=$(sig "$STOCK_IDLE")
+ws_sig=$(cat "$STOCK_WS/Workspaces.qml" "$STOCK_WS/Workspaces.manifest.json" "$T/bar-patches.py" 2>/dev/null | sha256sum | cut -c1-16)
+clock_sig=$( { sig "$STOCK_CLOCK"; cat "$T/bar-patches.py"; } 2>/dev/null | sha256sum | cut -c1-16)
+if $check; then
+  [[ $(cat "$STATE/lock.stock" 2>/dev/null) == "$lock_sig" ]] && echo "lock: up to date" || echo "lock: Omarchy changed its lock; run eva-shell-sync"
+  [[ $(cat "$STATE/idle.stock" 2>/dev/null) == "$idle_sig" ]] && echo "idle: up to date" || echo "idle: Omarchy changed its idle service; run eva-shell-sync"
+  if [[ -d $P/eva.workspaces ]]; then
+    [[ $(cat "$STATE/workspaces.stock" 2>/dev/null) == "$ws_sig" ]] && echo "workspaces: up to date" || echo "workspaces: changed since the last sync; run eva-shell-sync"
+  fi
+  if [[ -d $P/eva.clock ]]; then
+    [[ $(cat "$STATE/clock.stock" 2>/dev/null) == "$clock_sig" ]] && echo "clock: up to date" || echo "clock: changed since the last sync; run eva-shell-sync"
+  fi
+  exit 0
+fi
+
+[[ -f $STOCK_LOCK/LockView.qml && -f $STOCK_IDLE/Service.qml ]] || fail "stock lock/idle not found under $OMARCHY_PATH"
+[[ -f $T/SeeleHud.qml ]] || fail "missing $T/SeeleHud.qml"
+work=$(mktemp -d); trap 'rm -rf "$work"' EXIT
+
+# ---- eva.lock -------------------------------------------------------------------
+L=$work/eva.lock; mkdir -p "$L"
+cp -a "$STOCK_LOCK"/. "$L"/
+jq '.id = "eva.lock" | .name = "My Lock Screen" | .omarchy.clonedFrom = "omarchy.lock"' \
+  "$STOCK_LOCK/manifest.json" >"$L/manifest.json" || fail "lock manifest"
+cp "$T/SeeleHud.qml" "$L/SeeleHud.qml"
+for need in "property bool errorState" "property string passwordText" "property bool loadBackground" \
+            "property int failedAttempts" "property bool authenticatingPassword" "property int fieldHeight"; do
+  grep -q "$need" "$L/LockView.qml" || fail "stock LockView.qml no longer has '$need'; SeeleHud.qml needs updating"
+done
+awk 'BEGIN { done = 0 }
+     !done && /^    MouseArea \{$/ {
+       print "    // NERV: SEELE council HUD (re-added by eva-shell-sync after Omarchy updates)."
+       print "    SeeleHud { anchors.fill: parent; view: root }"
+       print ""
+       done = 1
+     }
+     { print }
+     END { exit done ? 0 : 1 }' "$STOCK_LOCK/LockView.qml" >"$L/LockView.qml" \
+  || fail "no insertion point for SeeleHud in stock LockView.qml"
+
+# ---- eva.idle -------------------------------------------------------------------
+I=$work/eva.idle; mkdir -p "$I"
+cp -a "$STOCK_IDLE"/. "$I"/
+jq '.id = "eva.idle" | .name = "My Idle" | .omarchy.clonedFrom = "omarchy.idle"' \
+  "$STOCK_IDLE/manifest.json" >"$I/manifest.json" || fail "idle manifest"
+/usr/bin/python3 -I - "$I/Service.qml" <<'PY' || fail "stock idle Service.qml changed shape; update eva-shell-sync"
+import sys
+p = sys.argv[1]
+t = open(p).read()
+swaps = [
+    ('|| omarchy-launch-screensaver")',
+     '|| { if [[ -x $HOME/.local/bin/nerv-launch-screensaver ]]; then $HOME/.local/bin/nerv-launch-screensaver; else omarchy-launch-screensaver; fi; }")'),
+    ('command: ["pkill", "-f", "[/]usr/lib/omarchy-screensaver/omarchy-screensaver"]',
+     'command: ["sh", "-c", "pkill -f \'[/]usr/lib/omarchy-screensaver/omarchy-screensaver\'; pkill -f \'[o]rg.omarchy.screensaver\'; true"]'),
+]
+for old, new in swaps:
+    if t.count(old) != 1:
+        sys.exit("idle: expected exactly one: " + old)
+    t = t.replace(old, new)
+open(p, "w").write(t)
+PY
+
+# ---- bar widgets ----------------------------------------------------------------
+clone_manifest() {  # <stock manifest> <id> <name> <cloned-from>, like omarchy-plugin-clone
+  jq --arg id "$2" --arg name "$3" --arg src "$4" '
+    .id = $id | .name = $name
+    | (if (.barWidget | type) == "object" then .barWidget.displayName = $name else . end)
+    | .omarchy = ((if (.omarchy | type) == "object" then .omarchy else {} end) + { clonedFrom: $src })
+    | del(.omarchy.clonePaths)' "$1"
+}
+widgets=() widget_warn=""
+if [[ -d $P/eva.workspaces && -f $STOCK_WS/Workspaces.qml ]]; then
+  W=$work/eva.workspaces; mkdir -p "$W"
+  cp "$STOCK_WS/Workspaces.qml" "$W/"
+  clone_manifest "$STOCK_WS/Workspaces.manifest.json" eva.workspaces "My Workspaces" omarchy.workspaces >"$W/manifest.json" || fail "workspaces manifest"
+  /usr/bin/python3 -I "$T/bar-patches.py" workspaces "$W/Workspaces.qml" >"$work/ws.log" 2>&1 || { widget_warn+=" workspaces"; cat "$work/ws.log" >&2; }
+  widgets+=("$W")
+fi
+if [[ -d $P/eva.clock && -f $STOCK_CLOCK/BarWidget.qml ]]; then
+  C=$work/eva.clock; mkdir -p "$C"
+  cp -a "$STOCK_CLOCK"/. "$C"/
+  clone_manifest "$STOCK_CLOCK/manifest.json" eva.clock "My Clock" omarchy.clock >"$work/clock.json" || fail "clock manifest"
+  mv "$work/clock.json" "$C/manifest.json"
+  /usr/bin/python3 -I "$T/bar-patches.py" clock "$C/BarWidget.qml" >"$work/clock.log" 2>&1 || { widget_warn+=" clock"; cat "$work/clock.log" >&2; }
+  widgets+=("$C")
+fi
+
+# ---- checks ---------------------------------------------------------------------
+for d in "$L" "$I"; do
+  omarchy plugin validate "$d" >"$work/validate.log" 2>&1 || { cat "$work/validate.log" >&2; fail "$(basename "$d") failed validation"; }
+done
+if [[ -x $T/lock-shot.sh ]]; then
+  "$T/lock-shot.sh" "$L/LockView.qml" "$work/shot.png" 1536x864 >"$work/shot.log" 2>&1
+  if ! grep -q SHOT_SAVED "$work/shot.log" || grep -F "$L" "$work/shot.log" | grep -qiE "error|warn"; then
+    cat "$work/shot.log" >&2
+    fail "the rebuilt lock did not render cleanly; live plugin left as it was"
+  fi
+fi
+
+# A bar widget that fails validation or logs QML errors in a preview render is
+# left out; its live copy stays as it was.
+ok_widgets=()
+for d in "${widgets[@]}"; do
+  n=$(basename "$d")
+  if ! omarchy plugin validate "$d" >"$work/v-$n.log" 2>&1; then
+    cat "$work/v-$n.log" >&2; widget_warn+=" $n(invalid)"; continue
+  fi
+  omarchy agent look plugin "$d" --out "$work/$n.png" >"$work/l-$n.log" 2>&1
+  if grep -q "^problems:" "$work/l-$n.log" || ! grep -q "^widget:" "$work/l-$n.log"; then
+    cat "$work/l-$n.log" >&2; widget_warn+=" $n(render)"; continue
+  fi
+  ok_widgets+=("$d")
+done
+
+# ---- install (file by file: the plugin directory never disappears) ------------
+install_plugin() {
+  local src=$1 name=$2 dst=$P/$2 f
+  if ! $force && [[ -d $dst ]] && diff -rq "$src" "$dst" >/dev/null 2>&1; then
+    say "$name: already current"
+    return 1
+  fi
+  if [[ -d $dst ]]; then
+    mkdir -p "$HOME/.local/share/nerv-unit-01/backups/auto"
+    cp -a "$dst" "$HOME/.local/share/nerv-unit-01/backups/auto/$name-$(date +%Y%m%d-%H%M%S)"
+  fi
+  mkdir -p "$dst"
+  (cd "$src" && find . -type f) | while read -r f; do
+    mkdir -p "$dst/$(dirname "$f")"
+    cp -a "$src/$f" "$dst/$f.eva-new" && mv -f "$dst/$f.eva-new" "$dst/$f"
+  done
+  (cd "$dst" && find . -type f) | while read -r f; do
+    [[ -e $src/$f ]] || rm -f "$dst/$f"
+  done
+  say "$name: rebuilt from Omarchy $(omarchy version 2>/dev/null)"
+  return 0
+}
+changed=false
+install_plugin "$L" eva.lock && changed=true
+install_plugin "$I" eva.idle && changed=true
+for d in "${ok_widgets[@]}"; do
+  install_plugin "$d" "$(basename "$d")" && changed=true
+done
+echo "$lock_sig" >"$STATE/lock.stock"
+echo "$idle_sig" >"$STATE/idle.stock"
+[[ -d $P/eva.workspaces ]] && echo "$ws_sig" >"$STATE/workspaces.stock"
+[[ -d $P/eva.clock ]] && echo "$clock_sig" >"$STATE/clock.stock"
+if $changed; then
+  # The lock and idle services stay loaded, so a plugin reload is not enough:
+  # restart the shell, but never while the screen is locked (the shell owns
+  # the lock surface).
+  if [[ $(omarchy-shell lock isLocked 2>/dev/null) == "true" ]]; then
+    say "screen is locked: run 'omarchy restart shell' after unlocking"
+  else
+    omarchy restart shell >/dev/null 2>&1 || true
+    say "shell restarted"
+  fi
+fi
+if [[ -n $widget_warn ]]; then
+  echo "eva-shell-sync: NERV colours not applied to:$widget_warn (Omarchy changed that widget; stock look kept)" >&2
+  exit 3
+fi
+exit 0

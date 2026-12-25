@@ -1,0 +1,17 @@
+{
+  "bar.umbilical": "外部電源",
+  "bar.internal": "内部電源 %1",
+  "tooltip.umbilical": "アンビリカルケーブル接続中 · %1%",
+  "tooltip.internal": "内部電源 · %1% · 活動限界まで %2",
+  "popup.title": "活動限界",
+  "popup.source": "電源",
+  "popup.umbilical": "アンビリカルケーブル",
+  "popup.internal": "内部電源",
+  "popup.charge": "残量",
+  "popup.remaining": "活動限界まで",
+  "popup.toFull": "満充電まで",
+  "popup.full": "満充電",
+  "popup.estimating": "計測中…",
+  "bar.tag.internal": "内部電源",
+  "bar.tag.umbilical": "外部電源"
+}

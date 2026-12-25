@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "eva.activity-limit",
+  "name": "Activity Limit",
+  "version": "1.0.0",
+  "author": "eva",
+  "description": "The battery as an EVA internal power supply: UMBILICAL on AC, an activity-limit countdown on battery",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Activity Limit",
+    "description": "EVA-style battery countdown",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

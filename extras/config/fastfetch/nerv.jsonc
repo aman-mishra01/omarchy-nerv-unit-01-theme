@@ -1,0 +1,53 @@
+// NERV // MAGI status panel (theme: nerv-unit-01).
+// Logo: always the Unit-01 face (nerv/ff-unit01.png, made by
+// extras/generators/make_eva_face_v5.py). Outside kitty, the bashrc greeting
+// swaps in the oni-mask text logo.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "kitty-direct",
+    "source": "~/.config/fastfetch/nerv/ff-unit01.png",
+    "width": 38,
+    "height": 18,
+    "padding": { "top": 0, "left": 1, "right": 3 }
+  },
+  "display": {
+    "separator": " ▸ ",
+    "key": { "width": 19 },
+    "color": {
+      "keys": "38;2;158;240;26",
+      "separator": "38;2;106;53;184",
+      "output": "38;2;230;222;242",
+      "title": "1;38;2;251;140;42"
+    }
+  },
+  "modules": [
+    {
+      "type": "custom",
+      "format": "{#1;38;2;240;56;79}NERV {#38;2;251;140;42}特務機関ネルフ {#2;37}// {#1;38;2;158;240;26}MAGI SYSTEM ONLINE"
+    },
+    {
+      "type": "custom",
+      "format": "{#38;2;158;240;26}■ {#38;2;178;140;255}MELCHIOR-1  {#38;2;158;240;26}■ {#38;2;178;140;255}BALTHASAR-2  {#38;2;240;56;79}■ {#38;2;178;140;255}CASPER-3"
+    },
+    {
+      "type": "custom",
+      "format": "{#38;2;106;53;184}────────────────────────────────────────────"
+    },
+    { "type": "title", "key": "PILOT", "keyColor": "38;2;251;140;42" },
+    { "type": "os", "key": "UNIT", "format": "{pretty-name} · EVA-01" },
+    { "type": "kernel", "key": "S² ENGINE" },
+    { "type": "wm", "key": "A.T. FIELD" },
+    { "type": "terminal", "key": "TERMINAL DOGMA" },
+    { "type": "shell", "key": "ENTRY PLUG" },
+    { "type": "cpu", "key": "MAGI CORE", "format": "{name} ({cores-logical})" },
+    { "type": "gpu", "key": "S² ORGAN", "hideType": "integrated", "format": "{name}" },
+    { "type": "memory", "key": "LCL LEVEL" },
+    { "type": "disk", "key": "GEOFRONT", "folders": "/" },
+    { "type": "battery", "key": "INTERNAL BATT" },
+    { "type": "uptime", "key": "ACTIVATION" },
+    { "type": "packages", "key": "ARMAMENTS", "format": "{all} packages" },
+    "break",
+    { "type": "colors", "symbol": "block", "paddingLeft": 0 }
+  ]
+}

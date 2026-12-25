@@ -1,0 +1,48 @@
+# NERV Unit-01 — Unit-01 violet armor, EVA green activation, orange
+# neck plating and NERV red. Palette blends Unit-13 with nvimgelion
+# (github.com/nyngwang/nvimgelion).
+mode = "dark"
+
+accent = "#9EF01A"
+cursor = "#9EF01A"
+muted = "#6C6185"
+
+selection = "#2D1A47"
+selection_foreground = "#FFFFFF"
+selection_background = "#5B2E91"
+
+background = "#09060F"
+dark_background = "#06040A"
+darker_background = "#030207"
+lighter_background = "#1C1428"
+
+foreground = "#E6DEF2"
+dark_foreground = "#8E84A6"
+light_foreground = "#EFE9F8"
+bright_foreground = "#FFFFFF"
+
+red = "#F0384F"
+orange = "#FB8C2A"
+yellow = "#FCC25D"
+green = "#8BD450"
+cyan = "#4FD6C8"
+blue = "#8F6BF2"
+magenta = "#C25AF0"
+brown = "#7A4A1D"
+
+bright_red = "#FF6B7D"
+bright_yellow = "#FFDB8F"
+bright_green = "#B4FF5C"
+bright_cyan = "#8FF2E6"
+bright_blue = "#B194FA"
+bright_magenta = "#D694FA"
+
+# Window borders: Unit-01 violet charging into EVA green, tipped with orange.
+hyprland_active_border = "rgba(5B2E91EE) rgba(9EF01AEE) rgba(FB8C2ACC) 45deg"
+hyprland_inactive_border = "rgba(1C1428CC)"
+
+# Omarchy app icons (Arcade/Original/Papercraft sets) painted as Unit-01:
+# violet armour, EVA-green handles and keys.
+icon_main = "#8F6BF2"
+icon_main_end = "#5B2E91"
+icon_mark = "#9EF01A"

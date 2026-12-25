@@ -1,0 +1,94 @@
+#!/bin/bash
+# NERV // Unit-01 screensaver.
+# Cycles the current theme's screensaver/*.txt through EVA-coloured ttfx effects,
+# holding each finished frame for a few seconds. Exit rules are the same as
+# omarchy-screensaver: any key, or the window losing focus, ends it.
+
+ART_DIR="$HOME/.local/state/omarchy/current/theme/screensaver"
+HOLD_SECONDS=6
+
+PURPLE=6A35B8 LILAC=B194FA DEEP=2D1A47 GREEN=9EF01A DKGREEN=3D6B0A
+ORANGE=FB8C2A RED=F0384F DKRED=8B1A2B WHITE=E6DEF2
+
+# Effect pools per art piece (matched on the file name). Colours are unquoted hex.
+fx_for() {
+  case "$1" in
+  *nerv-word*) printf '%s\n' \
+    "matrix --rain-color-gradient $DKGREEN $GREEN --highlight-color $WHITE --final-gradient-stops $RED $ORANGE" \
+    "middleout --starting-color $DEEP --final-gradient-stops $RED $ORANGE" \
+    "sweep --final-gradient-stops $RED $ORANGE --final-gradient-direction horizontal" ;;
+  *nerv*) printf '%s\n' \
+    "beams --beam-gradient-stops $WHITE $ORANGE $RED --final-gradient-stops $RED $DKRED --final-gradient-direction vertical" \
+    "burn --starting-color $DEEP --burn-colors $ORANGE $RED $DKRED --final-gradient-stops $RED $DKRED" \
+    "spotlights --final-gradient-stops $RED $ORANGE --final-gradient-direction vertical" ;;
+  *unit01*) printf '%s\n' \
+    "laseretch --laser-gradient-stops $WHITE $GREEN --spark-gradient-stops $GREEN $ORANGE --cool-gradient-stops $PURPLE --final-gradient-stops $PURPLE $LILAC $GREEN --final-gradient-direction vertical" \
+    "scattered --final-gradient-stops $PURPLE $LILAC $GREEN --final-gradient-direction vertical" \
+    "synthgrid --grid-gradient-stops $DEEP $PURPLE --text-gradient-stops $PURPLE $LILAC $GREEN" ;;
+  *magi*) printf '%s\n' \
+    "decrypt --ciphertext-colors $DKGREEN $GREEN $ORANGE --final-gradient-stops $GREEN $ORANGE --final-gradient-direction vertical" \
+    "errorcorrect --error-color $RED --correct-color $GREEN --final-gradient-stops $GREEN $ORANGE --final-gradient-direction vertical" \
+    "binarypath --binary-colors $DEEP $PURPLE $GREEN --final-gradient-stops $GREEN $ORANGE --final-gradient-direction vertical" ;;
+  *evangelion*) printf '%s\n' \
+    "vhstape --glitch-line-colors $GREEN $PURPLE --glitch-wave-colors $PURPLE $LILAC --noise-colors $DEEP $PURPLE $LILAC --final-gradient-stops $ORANGE $RED --final-gradient-direction horizontal" \
+    "slice --final-gradient-stops $PURPLE $LILAC $GREEN --final-gradient-direction horizontal" \
+    "unstable --unstable-color $RED --final-gradient-stops $ORANGE $GREEN --final-gradient-direction horizontal" ;;
+  *) printf '%s\n' "decrypt --final-gradient-stops $GREEN $ORANGE" ;;
+  esac
+}
+
+screensaver_in_focus() {
+  hyprctl activewindow -j | jq -e '.class == "org.omarchy.screensaver"' >/dev/null 2>&1
+}
+
+exit_screensaver() {
+  printf '\033[?25h'
+  hyprctl eval 'hl.config({ cursor = { invisible = false } })' &>/dev/null || hyprctl keyword cursor:invisible false &>/dev/null || true
+  pkill -x ttfx 2>/dev/null
+  pkill -f '[o]rg.omarchy.screensaver' 2>/dev/null
+  exit 0
+}
+
+trap exit_screensaver SIGINT SIGTERM SIGHUP SIGQUIT
+
+printf '\033]11;rgb:00/00/00\007' # black background
+printf '\033[?25l'                # hide the text cursor
+stty -echo 2>/dev/null
+hyprctl eval 'hl.config({ cursor = { invisible = true } })' &>/dev/null || hyprctl keyword cursor:invisible true &>/dev/null
+
+tty=$(tty 2>/dev/null)
+
+# Same reason as omarchy-screensaver: ttfx measures the terminal once, so wait
+# for the compositor's resize before starting it.
+deadline=$((SECONDS + 2))
+while ((SECONDS < deadline)) && [[ $(stty size 2>/dev/null) == "24 80" ]]; do
+  sleep 0.02
+done
+
+mapfile -t arts < <(ls "$ART_DIR"/*.txt 2>/dev/null)
+((${#arts[@]})) || arts=("$HOME/.config/omarchy/branding/screensaver.txt")
+
+i=0
+while true; do
+  art=${arts[i % ${#arts[@]}]}
+  mapfile -t pool < <(fx_for "$(basename "$art")")
+  read -r -a fx <<<"${pool[RANDOM % ${#pool[@]}]}"
+
+  printf '\033[2J\033[H'
+  ttfx -i "$art" --frame-rate 120 --canvas-width 0 --canvas-height 0 --reuse-canvas \
+    --anchor-canvas c --anchor-text c --no-eol --no-restore-cursor "${fx[@]}" 2>/dev/null &
+
+  while pgrep -t "${tty#/dev/}" -x ttfx >/dev/null; do
+    if read -n1 -t 1 || ! screensaver_in_focus; then
+      exit_screensaver
+    fi
+  done
+
+  # Hold the finished frame.
+  for ((s = 0; s < HOLD_SECONDS; s++)); do
+    if read -n1 -t 1 || ! screensaver_in_focus; then
+      exit_screensaver
+    fi
+  done
+  ((i++))
+done

@@ -1,0 +1,7 @@
+#!/bin/bash
+# Re-read tmux.conf in every running tmux server after a theme change, so a
+# theme's tmux.conf (sourced at the end) applies, or Omarchy's look returns.
+for sock in "${TMUX_TMPDIR:-/tmp}"/tmux-"$(id -u)"/*; do
+  [[ -S $sock ]] && tmux -S "$sock" source-file ~/.config/tmux/tmux.conf >/dev/null 2>&1
+done
+exit 0

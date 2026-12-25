@@ -1,0 +1,30 @@
+#!/bin/bash
+# NERV theme upkeep after every `omarchy update` (replaces nerv-plymouth.hook,
+# which called Plymouth commands that Omarchy 4.6 removed).
+#  1. Rebuild the eva.lock / eva.idle clones on top of the updated stock code,
+#     so the SEELE lock and NERV screensaver keep getting Omarchy's fixes.
+#  2. If the SEELE boot splash is installed but Omarchy changed its splash,
+#     say so (the mkinitcpio hook then falls back to the stock logo on its own).
+if [[ -x $HOME/.local/bin/eva-shell-sync ]]; then
+  out=$("$HOME/.local/bin/eva-shell-sync" 2>&1)
+  rc=$?
+  echo "$out"
+  if (( rc == 3 )); then
+    omarchy-notification-send -g 󰕮 "NERV bar colours paused" \
+      "Omarchy changed its workspaces or clock widget, so that widget shows the stock look until the theme is updated." || true
+  elif (( rc != 0 )); then
+    omarchy-notification-send -u critical -g 󰌾 "NERV lock not updated" \
+      "eva-shell-sync could not rebuild the SEELE lock on this Omarchy. The previous lock is still active. Run eva-shell-sync in a terminal for details." || true
+  fi
+fi
+
+splash=/usr/local/share/eva-seele-splash
+ui=${OMARCHY_PATH:-/usr/share/omarchy}/default/splash/ui
+if [[ -f /etc/initcpio/install/eva-seele-splash && -f $splash/stock.sha256 && -f $ui/Logo.qml ]]; then
+  now=$(sha256sum "$ui/Logo.qml" "$ui/Splash.qml" | cut -d' ' -f1)
+  if [[ $now != "$(<"$splash/stock.sha256")" ]]; then
+    omarchy-notification-send -g 󰋩 "SEELE boot logo paused" \
+      "Omarchy changed its boot splash, so the stock logo is shown until the SEELE Logo.qml is re-checked." || true
+  fi
+fi
+exit 0
