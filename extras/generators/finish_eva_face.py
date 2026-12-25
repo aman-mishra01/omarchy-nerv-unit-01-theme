@@ -12,10 +12,8 @@ are finished:
      and forehead mark stay exactly as they were; colour for the few pixels
      the smooth outline adds is bled in from their neighbours;
   2. a thin Unit-01 violet rim light follows that smooth outline;
-  3. the body fades out smoothly before the bottom row instead of being cut;
-  4. a NERV base line (violet -> EVA green -> orange, fading at both ends,
-     with a small green diamond) closes the bottom;
-  5. nothing faint is left outside the head for kitty to show as a box.
+  3. nothing faint is left outside the head for kitty to show as a box.
+The chest and the bottom stay exactly as in the original face.
 """
 import sys
 
@@ -79,9 +77,6 @@ def main():
     bled = face.convert("RGBa").filter(ImageFilter.GaussianBlur(3)).convert("RGBA")
     rgb = Image.composite(face.convert("RGB"), bled.convert("RGB"), a)
 
-    # 3. Gentle bottom fade, fully clear above the base line.
-    fade = vertical_ramp(W, H, int(H * 0.82), int(H * 0.935), 1.4)
-    alpha = ImageChops.multiply(alpha, fade)
     # A clean ink outline (like the original line art) along the new edge,
     # covering what is left of the old wavy one; it fades with the body.
     ink = Image.new("RGB", (W, H), (24, 14, 38))
@@ -111,29 +106,7 @@ def main():
     out.alpha_composite(rim)
     out.alpha_composite(body)
 
-    # 4. NERV base line under the shoulders.
-    y = int(H * 0.955)
-    x0, x1 = int(W * 0.10), int(W * 0.90)
-    line = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    lp = line.load()
-    stops = [(0.0, VIOLET_DEEP), (0.5, GREEN), (1.0, ORANGE)]
-    for x in range(x0, x1):
-        t = (x - x0) / (x1 - x0)
-        for (sa, ca), (sb, cb) in zip(stops, stops[1:]):
-            if t <= sb:
-                f = (t - sa) / (sb - sa)
-                c = tuple(round(ca[i] + (cb[i] - ca[i]) * f) for i in range(3))
-                break
-        ends = min(1.0, t / 0.18, (1 - t) / 0.18)
-        for dy, k in ((-1, 0.35), (0, 1.0), (1, 1.0), (2, 0.35)):
-            lp[x, y + dy] = (*c, clamp(235 * ends * k))
-    dm = ImageDraw.Draw(line)
-    cx = W // 2
-    dm.polygon([(cx, y - 7), (cx + 7, y + 0.5), (cx, y + 8), (cx - 7, y + 0.5)], fill=(*GREEN, 255))
-    dm.polygon([(cx, y - 3), (cx + 3, y + 0.5), (cx, y + 4), (cx - 3, y + 0.5)], fill=(14, 9, 22, 255))
-    out.alpha_composite(line)
-
-    # 5. No faint pixels anywhere.
+    # 3. No faint pixels anywhere.
     out.putalpha(out.getchannel("A").point(lambda x: 0 if x < 6 else x))
     out.save(OUT, optimize=True)
 
