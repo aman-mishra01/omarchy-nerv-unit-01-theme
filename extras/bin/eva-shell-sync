@@ -7,8 +7,9 @@
 # inhibit...). This rebuilds each clone from the *installed* stock code and
 # re-applies only the NERV changes:
 #   eva.lock : + SeeleHud.qml, + one line in LockView.qml that draws it
-#   eva.idle : launches ~/.local/bin/nerv-launch-screensaver (kitty + ttfx art)
-#              and lets the idle service close that screensaver too
+#   eva.idle : launches ~/.local/bin/nerv-launch-screensaver (NERV HUD, a
+#              Quickshell overlay named org.omarchy.screensaver) and lets the
+#              idle service close that screensaver too
 #   eva.workspaces / eva.clock (bar widgets, only while those copies exist):
 #              colours from [nerv] in the theme's shell.toml, via
 #              nerv-v4-tools/bar-patches.py. If a patch no longer fits the new

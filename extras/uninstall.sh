@@ -41,7 +41,11 @@ was_new() { grep -qxF "new $1" "$BK/installed.txt"; }
 
 # 1. Marked line edits (whole-file restores would undo your later changes).
 [[ -f ~/.bashrc ]] && sed -i '/^# >>> nerv-unit-01 greeting >>>$/,/^# <<< nerv-unit-01 greeting <<<$/d' ~/.bashrc
-[[ -f ~/.config/hypr/hyprland.lua ]] && sed -i '/^require("hypr.nerv")  -- nerv-unit-01:/d' ~/.config/hypr/hyprland.lua
+# hyprland.lua + nerv.lua: only installs from before the HUD screensaver have them.
+if [[ -f ~/.config/hypr/hyprland.lua ]] && grep -q '^require("hypr.nerv")  -- nerv-unit-01:' ~/.config/hypr/hyprland.lua; then
+  sed -i '/^require("hypr.nerv")  -- nerv-unit-01:/d' ~/.config/hypr/hyprland.lua
+  grep -q 'NERV (nerv-unit-01 theme) window rules' ~/.config/hypr/nerv.lua 2>/dev/null && rm -f ~/.config/hypr/nerv.lua
+fi
 [[ -f ~/.config/tmux/tmux.conf ]] && sed -i '/^# nerv-unit-01: theme status line/{N;d}' ~/.config/tmux/tmux.conf
 [[ -f ~/.config/kitty/kitty.conf ]] && sed -i '/^# nerv-unit-01: EVA tab titles/{N;d}' ~/.config/kitty/kitty.conf
 

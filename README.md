@@ -21,13 +21,21 @@ Unit-01 colour, and a battery tag that reads `UMBILICAL` on AC and counts down
 
 **Wallpaper intro**: a 6-second MAGI boot plays at login and settles exactly on the NERV HUD wallpaper.
 
+![NERV screensaver](screenshots/screensaver.png)
+
+**Screensaver**: a NERV HUD. The clock is an EVA internal-power style 7-segment display, and its
+INTERNAL / EXTERNAL lamps and MAIN ENERGY bar show your real battery and charger. MELCHIOR,
+BALTHASAR and CASPER vote on a new proposal every few seconds (承認 or 否決), the EVA-01 synchro
+graph runs beside it, and every 75 seconds it cuts to an EVA title card. It fits any screen size,
+drifts a few pixels now and then so nothing burns in, and ends on any key, click or mouse move.
+
 ## What's in it
 
 - **Theme** (`colors.toml`, `shell.toml`): the palette for every app Omarchy themes, plus
   btop, tmux, kitty and Neovim ([nvimgelion](https://github.com/nyngwang/nvimgelion)).
   Two wallpapers: NERV HUD (with its boot intro) and MAGI vote.
-- **SEELE lock screen** and **NERV screensaver** (15 EVA-coloured
-  [ttfx](https://github.com/omacom/ttfx) effects over NERV / Unit-01 / MAGI art).
+- **SEELE lock screen** and **NERV HUD screensaver**, both drawn by Omarchy's own
+  Quickshell, so they stay sharp at any resolution and scale.
 - **Bar**: coloured workspaces, clock and icons, and the activity-limit battery tag.
 - **Terminal**: fastfetch MAGI greeting with the Unit-01 face, starship prompt, NERV backdrop.
 - **Optional**: the SEELE emblem on the disk-unlock boot screen.
@@ -60,18 +68,18 @@ Read `extras/install.sh` before you run it. It:
   (`eva.lock`, `eva.idle`, `eva.workspaces`, `eva.clock`)
 - adds the bar plugins `eva.activity-limit` (battery tag) and `eva.icon-colors`
 - adds the greeting block to `~/.bashrc` and replaces `~/.config/starship.toml`
-- adds `~/.config/fastfetch/nerv.jsonc` and `~/.config/hypr/nerv.lua` (screensaver window rules)
+- adds `~/.config/fastfetch/nerv.jsonc`
 - adds a tmux status line, Neovim's nvimgelion colours, and three Omarchy hooks
 - backs up everything it replaces to `~/.local/share/nerv-unit-01/backup-<time>/`
 
 Add `--hide-stock-battery` to take Omarchy's battery icon off the bar, since the NERV tag
 shows the same thing.
 
-The terminal parts need **kitty**, **fastfetch**, **starship** and **ttfx**. If any is missing:
+The terminal parts need **kitty**, **fastfetch** and **starship**. If any is missing:
 
 ```bash
 omarchy install terminal kitty            # also makes kitty your default terminal
-omarchy pkg add fastfetch starship ttfx
+omarchy pkg add fastfetch starship
 ```
 
 Then try:
@@ -136,10 +144,11 @@ themes still look normal with the extras installed.
 colors.toml shell.toml btop.theme tmux.conf    theme (what `omarchy theme install` uses)
 kitty.conf kitty-overrides.conf neovim.lua     applied only by the full install
 hyprland.lua lock-hud.png lock-logo.png
-backgrounds/  screensaver/  preview.png
+backgrounds/  preview.png
+screensaver/hud/                               NERV HUD screensaver (Quickshell, QML)
 extras/
   install.sh uninstall.sh
-  bin/          eva-shell-sync, nerv-launch-screensaver, nerv-screensaver
+  bin/          eva-shell-sync, nerv-launch-screensaver
   tools/        SeeleHud.qml (lock HUD), bar-patches.py, lock-shot.sh (offscreen lock render)
   plugins/      eva.activity-limit, eva.icon-colors
   config/       fastfetch, starship, hypr, nvim, bashrc greeting
@@ -153,7 +162,7 @@ extras/
 ## Credits and notice
 
 - Palette partly from [nvimgelion](https://github.com/nyngwang/nvimgelion) by nyngwang.
-- Built on [Omarchy](https://github.com/omacom/omarchy), [ttfx](https://github.com/omacom/ttfx),
+- Built on [Omarchy](https://github.com/omacom/omarchy), [Quickshell](https://quickshell.org),
   [fastfetch](https://github.com/fastfetch-cli/fastfetch) and [starship](https://starship.rs).
 
 This is a non-commercial fan project. It is not affiliated with or endorsed by khara,

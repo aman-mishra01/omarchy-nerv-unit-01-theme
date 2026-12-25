@@ -61,17 +61,17 @@ for cmd in jq hyprctl omarchy-shell quickshell /usr/bin/python3; do
 done
 [[ $(omarchy-shell lock isLocked 2>/dev/null) == "false" ]] || die "The Omarchy shell isn't answering (or the screen is locked); run this from your desktop session."
 missing=()
-for cmd in kitty fastfetch starship ttfx; do command -v "$cmd" >/dev/null || missing+=("$cmd"); done
+for cmd in kitty fastfetch starship; do command -v "$cmd" >/dev/null || missing+=("$cmd"); done
 
 say "NERV // Unit-01 for Omarchy $ver"
 note "source:  $SRC"
 note "backup:  $BK"
 if (( ${#missing[@]} )); then
-  warn "not installed: ${missing[*]} (the terminal backdrop, greeting, prompt and screensaver use them)"
+  warn "not installed: ${missing[*]} (the terminal backdrop, greeting and prompt use them)"
   note "install them with: omarchy pkg add ${missing[*]}"
 fi
 term=$(xdg-terminal-exec --print-id 2>/dev/null || true)
-[[ $term == *kitty* ]] || warn "your default terminal is '${term:-unknown}', not kitty: the NERV backdrop, Eva face and screensaver need kitty (omarchy install terminal kitty)"
+[[ $term == *kitty* ]] || warn "your default terminal is '${term:-unknown}', not kitty: the NERV backdrop and Eva face need kitty (omarchy install terminal kitty)"
 cat <<EOF
 
 This will:
@@ -81,7 +81,7 @@ This will:
     after every omarchy update
   - add bar widgets eva.activity-limit (battery tag) and eva.icon-colors
   - install the terminal greeting (~/.bashrc block), ~/.config/starship.toml,
-    ~/.config/fastfetch/nerv.jsonc, ~/.config/hypr/nerv.lua, a tmux status line,
+    ~/.config/fastfetch/nerv.jsonc, a tmux status line,
     Neovim's nvimgelion colours, and three Omarchy hooks
   - restart the Omarchy shell (the bar blinks once)
 EOF
@@ -137,6 +137,12 @@ fi
 # ---- scripts, tools, plugins, hooks ---------------------------------------------
 say "Scripts and tools"
 for f in "$SRC"/extras/bin/*; do place "$f" "$HOME/.local/bin/$(basename "$f")" 755; done
+# The kitty + ttfx screensaver runner of older versions; the screensaver is now
+# the theme's own Quickshell HUD (screensaver/hud), started by nerv-launch-screensaver.
+if [[ -e $HOME/.local/bin/nerv-screensaver ]]; then
+  backup "$HOME/.local/bin/nerv-screensaver"
+  run rm -f "$HOME/.local/bin/nerv-screensaver"
+fi
 place "$SRC/extras/tools" "$SHARE/tools"
 place "$SRC/extras/seele-splash" "$SHARE/seele-splash"
 place "$SRC/extras/uninstall.sh" "$SHARE/uninstall.sh" 755
@@ -146,29 +152,17 @@ for d in post-update.d theme-set.d font-set.d; do
 done
 
 # ---- terminal, prompt, editors --------------------------------------------------
-say "Terminal greeting, prompt, Hyprland, tmux, Neovim"
+say "Terminal greeting, prompt, tmux, Neovim"
 place "$SRC/extras/config/fastfetch/nerv.jsonc" "$HOME/.config/fastfetch/nerv.jsonc"
 place "$SRC/extras/config/fastfetch/nerv" "$HOME/.config/fastfetch/nerv"
 place "$SRC/extras/config/fastfetch/oni-mask.txt" "$HOME/.config/fastfetch/oni-mask.txt"
 place "$SRC/extras/config/starship.toml" "$HOME/.config/starship.toml"
-place "$SRC/extras/config/hypr/nerv.lua" "$HOME/.config/hypr/nerv.lua"
 
 # Line edits: each is marked, so uninstall removes just that line or block.
 bashrc=$HOME/.bashrc
 if [[ -f $bashrc ]] && ! grep -q 'nerv-unit-01 greeting\|fastfetch/nerv.jsonc' "$bashrc"; then
   backup "$bashrc"
   if $dry; then note "[dry-run] append greeting block to ~/.bashrc"; else { echo; cat "$SRC/extras/config/bashrc-greeting.sh"; } >>"$bashrc"; fi
-fi
-hyprl=$HOME/.config/hypr/hyprland.lua
-if [[ -f $hyprl ]] && ! grep -q 'require("hypr.nerv")' "$hyprl"; then
-  backup "$hyprl"
-  line='require("hypr.nerv")  -- nerv-unit-01: NERV screensaver window rules'
-  if $dry; then note "[dry-run] add $line to hyprland.lua"
-  elif grep -q '^require("hypr.autostart")' "$hyprl"; then
-    sed -i "/^require(\"hypr.autostart\")/a $line" "$hyprl"
-  else
-    printf '\n%s\n' "$line" >>"$hyprl"
-  fi
 fi
 tmuxc=$HOME/.config/tmux/tmux.conf
 if [[ -f $tmuxc ]] && ! grep -q 'current/theme/tmux.conf' "$tmuxc"; then

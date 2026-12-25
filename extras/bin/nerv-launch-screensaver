@@ -1,61 +1,23 @@
 #!/bin/bash
-# Launch the NERV screensaver when the current theme ships screensaver art and
-# the terminal is kitty; otherwise hand over to the stock Omarchy screensaver.
-# Mirrors omarchy-launch-screensaver (one window per monitor, focus restored).
+# NERV // Unit-01 screensaver launcher (nerv-unit-01 theme, Dec 25 2026).
+# Started by the eva.idle plugin. When the current theme ships the NERV HUD
+# (screensaver/hud/shell.qml) it runs it as a Quickshell overlay on every
+# monitor; any other theme gets the stock Omarchy screensaver.
+# Undo: ~/.config/omarchy/theme-backups/before-screensaver-2026-12-25/restore.sh
 
-ART_DIR="$HOME/.local/state/omarchy/current/theme/screensaver"
-terminal=$(xdg-terminal-exec --print-id)
+HUD_DIR="$HOME/.local/state/omarchy/current/theme/screensaver/hud"
 
-if [[ ! -d $ART_DIR || $terminal != *kitty* || ! -x $HOME/.local/bin/nerv-screensaver ]]; then
+if [[ ! -f $HUD_DIR/shell.qml ]] || ! command -v quickshell >/dev/null; then
   exec omarchy-launch-screensaver "$@"
 fi
 
-pgrep -f '[o]rg.omarchy.screensaver' && exit 0
+# Already up.
+pgrep -f '[o]rg.omarchy.screensaver' >/dev/null && exit 0
 
 if omarchy-toggle-enabled screensaver-off && [[ $1 != "force" ]]; then
   exit 1
 fi
 
-focused=$(omarchy-hyprland-monitor-focused)
-
-hypr_focus_monitor() {
-  hyprctl dispatch "hl.dsp.focus({ monitor = \"$1\" })" >/dev/null 2>&1 || hyprctl dispatch focusmonitor "$1" >/dev/null
-}
-
-hypr_exec() {
-  local command
-  printf -v command '%q ' "$@"
-  hyprctl dispatch "hl.dsp.exec_cmd([[[workspace $workspace] $command]])" >/dev/null 2>&1 ||
-    hyprctl dispatch exec -- "[workspace $workspace]" bash -lc "$command" >/dev/null
-}
-
-SOCKET="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock"
-exec {events}< <(socat -U - "UNIX-CONNECT:$SOCKET")
-
-wait_for_screensaver_window() {
-  local line deadline=$((SECONDS + 5))
-  while ((SECONDS < deadline)) && IFS= read -r -t $((deadline - SECONDS)) -u "$events" line; do
-    [[ $line == openwindow\>\>*,org.omarchy.screensaver,* ]] && return 0
-  done
-}
-
-while read -r m special; do
-  hypr_focus_monitor "$m"
-  workspace=${special:-special:screensaver-$m}
-  # No NERV backdrop, no transparency, no cursor trail: the effects own the screen.
-  hypr_exec kitty --class=org.omarchy.screensaver \
-    --override font_size=12 --override window_padding_width=0 \
-    --override background_image=none --override background_opacity=1 \
-    --override cursor_trail=0 \
-    -e "$HOME/.local/bin/nerv-screensaver"
-  wait_for_screensaver_window
-done < <(hyprctl monitors -j | jq -r '.[] | "\(.name) \(.specialWorkspace.name)"')
-
-hypr_focus_monitor "$focused"
-
-(
-  while hyprctl clients -j | SCREENSAVER=org.omarchy.screensaver jq -e 'any(.[]; .mapped and .class == env.SCREENSAVER)' >/dev/null; do
-    IFS= read -r -u "$events" line || exit
-  done
-  hypr_focus_monitor "$focused"
-) >/dev/null 2>&1 &
+# The process name is what the idle service's stop command (pkill -f
+# org.omarchy.screensaver) looks for, so keep it.
+exec -a org.omarchy.screensaver quickshell -p "$HUD_DIR" --no-color
